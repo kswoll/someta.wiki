@@ -1,1 +1,1 @@
-* FAQ
+* [FAQ](https://github.com/kswoll/someta/wiki/FAQ)
