@@ -1,1 +1,1 @@
-* NotifyPropertyChanged
+* [NotifyPropertyChanged](https://github.com/kswoll/someta/wiki/NotifyPropertyChanged)
