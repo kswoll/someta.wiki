@@ -1,4 +1,4 @@
-This simple example shows how you can add [memoization](https://en.wikipedia.org/wiki/Memoization) to a method or property.  This is similar to `Lazy<T>` but more automatic.  It also demonstrates the concept of adding custom fields to the containing class and property/method interception.  We'll take this step by step and start with properties:
+This simple example shows how you can add [memoization](https://en.wikipedia.org/wiki/Memoization) to a method or property.  This is similar to `Lazy<T>` but more automatic.  It also demonstrates the concept of adding custom fields to the containing class, property/method interception, and instance initialization.  We'll take this step by step and start with properties:
 
 ```
 [AttributeUsage(AttributeTargets.Property)]
@@ -20,6 +20,8 @@ public class MemoizeAttribute : Attribute, IPropertyStateInterceptor, IPropertyG
 }
 ```
 
+
+
 #### Usage:
 
 ```
@@ -34,3 +36,5 @@ public string ExpensiveGetter
     }
 }
 ```
+
+You may be thinking to yourself, ah, but wait!  This isn't threadsafe.  This is true.  To make this thread safe we will
