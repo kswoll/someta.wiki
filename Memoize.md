@@ -20,7 +20,15 @@ public class MemoizeAttribute : Attribute, IPropertyStateInterceptor, IPropertyG
 }
 ```
 
+#### Key Concepts:
 
+* Implements `IPropertyStateInterceptor`:  
+  This marker interface causes the attribute class to be scanned for properties of type `InjectedField<>` and initializes it with an instance that exposes methods to get and set the value of the field for a particular instance.
+* Implements `IPropertyGetInterceptor`:  
+  This interface exposes the `GetPropertyValue` method, which will get called instead of the original property's getter.  To get the value originally provided by the getter, the `getter` delegate is provided to you.
+* The `Field` property allows us to get and set the cached value.
+
+As you can see here, we put all this together in `GetPropertyValue` to get the value from the original getter the first time, store it, and return the cached value in subsequent calls.
 
 #### Usage:
 
@@ -37,4 +45,40 @@ public string ExpensiveGetter
 }
 ```
 
-You may be thinking to yourself, ah, but wait!  This isn't threadsafe.  This is true.  To make this thread safe we will
+You may be thinking to yourself, "ah, but wait! this isn't threadsafe."  This is true.  To make this threadsafe we will introduce a new field to store an object we will `lock` around.
+
+```
+[AttributeUsage(AttributeTargets.Property)]
+public class MemoizeAttribute : Attribute, IPropertyStateInterceptor, IPropertyGetInterceptor, IInstanceInitializer
+{
+    public InjectedField<object> Field { get; set; }
+    public InjectedField<object> Locker { get; set; }
+
+    public void Initialize(object instance)
+    {
+        Locker.SetValue(instance, new object());
+    }
+
+    public object GetPropertyValue(PropertyInfo propertyInfo, object instance, Func<object> getter)
+    {
+        lock (Locker.GetValue(instance))
+        {
+            var currentValue = Field.GetValue(instance);
+            if (currentValue == null)
+            {
+                currentValue = getter();
+                Field.SetValue(instance, currentValue);
+            }
+
+            return currentValue;
+        }
+    }
+}
+```
+
+#### Key Concepts:
+
+* Implements `IInstanceInitializer`  
+  Exposes the method `Initialize` which gets called when a given instance is constructed.  This method gets called at the end of the original constructor(s).
+
+We use the initializer to create a new instance of `object` that we will use for locking.  We then modify `GetPropertyValue` to surround the original body with a `lock` statement.
