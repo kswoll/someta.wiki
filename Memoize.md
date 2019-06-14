@@ -82,3 +82,69 @@ public class MemoizeAttribute : Attribute, IPropertyStateInterceptor, IPropertyG
   Exposes the method `Initialize` which gets called when a given instance is constructed.  This method gets called at the end of the original constructor(s).
 
 We use the initializer to create a new instance of `object` that we will use for locking.  We then modify `GetPropertyValue` to surround the original body with a `lock` statement.
+
+#### Wrapping up
+
+Finally, let's add support for methods (and async methods):
+
+```
+[AttributeUsage(AttributeTargets.Method | AttributeTargets.Property)]
+public class MemoizeAttribute : Attribute, IPropertyStateInterceptor, IPropertyGetInterceptor,
+    IMethodStateInterceptor, IMethodInterceptor, IAsyncMethodInterceptor, IInstanceInitializer
+{
+    public InjectedField<object> Field { get; set; }
+    public InjectedField<object> Locker { get; set; }
+    public InjectedField<AsyncLock> AsyncLocker { get; set; }
+
+    public void Initialize(object instance)
+    {
+        Locker.SetValue(instance, new object());
+        AsyncLocker.SetValue(instance, new AsyncLock());
+    }
+
+    public object GetPropertyValue(PropertyInfo propertyInfo, object instance, Func<object> getter)
+    {
+        lock (Locker.GetValue(instance))
+        {
+            var currentValue = Field.GetValue(instance);
+            if (currentValue == null)
+            {
+                currentValue = getter();
+                Field.SetValue(instance, currentValue);
+            }
+
+            return currentValue;
+        }
+    }
+
+    public object Invoke(MethodInfo methodInfo, object instance, object[] parameters, Func<object[], object> invoker)
+    {
+        lock (Locker.GetValue(instance))
+        {
+            var currentValue = Field.GetValue(instance);
+            if (currentValue == null)
+            {
+                currentValue = invoker(parameters);
+                Field.SetValue(instance, currentValue);
+            }
+
+            return currentValue;
+        }
+    }
+
+    public async Task<object> InvokeAsync(MethodInfo methodInfo, object instance, object[] arguments, Func<object[], Task<object>> invoker)
+    {
+        using (await AsyncLocker.GetValue(instance).LockAsync())
+        {
+            var currentValue = Field.GetValue(instance);
+            if (currentValue == null)
+            {
+                currentValue = await invoker(arguments);
+                Field.SetValue(instance, currentValue);
+            }
+
+            return currentValue;
+        }
+    }
+}
+```
