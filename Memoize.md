@@ -2,7 +2,7 @@ This simple example shows how you can add [memoization](https://en.wikipedia.org
 
 ```
 [AttributeUsage(AttributeTargets.Property)]
-public class MemoizeAttribute : Attribute, IPropertyStateInterceptor, IPropertyGetInterceptor
+public class MemoizeAttribute : Attribute, IStateExtensionPoint, IPropertyGetInterceptor
 {
     public InjectedField<object> Field { get; set; }
 
@@ -22,7 +22,7 @@ public class MemoizeAttribute : Attribute, IPropertyStateInterceptor, IPropertyG
 
 #### Key Concepts:
 
-* Implements `IPropertyStateInterceptor`:  
+* Implements `IStateExtensionPoint`:  
   This marker interface causes the attribute class to be scanned for properties of type `InjectedField<>` and initializes it with an instance that exposes methods to get and set the value of the field for a particular instance.
 * Implements `IPropertyGetInterceptor`:  
   This interface exposes the `GetPropertyValue` method, which will get called instead of the original property's getter.  To get the value originally provided by the getter, the `getter` delegate is provided to you.
@@ -49,12 +49,12 @@ You may be thinking to yourself, "ah, but wait! this isn't threadsafe."  This is
 
 ```
 [AttributeUsage(AttributeTargets.Property)]
-public class MemoizeAttribute : Attribute, IPropertyStateInterceptor, IPropertyGetInterceptor, IInstanceInitializer
+public class MemoizeAttribute : Attribute, IStateExtensionPoint, IPropertyGetInterceptor, IInstanceInitializer
 {
     public InjectedField<object> Field { get; set; }
     public InjectedField<object> Locker { get; set; }
 
-    public void Initialize(object instance)
+    public void Initialize(object instance, MemberInfo member)
     {
         Locker.SetValue(instance, new object());
     }
@@ -89,17 +89,18 @@ Finally, let's add support for methods (and async methods):
 
 ```
 [AttributeUsage(AttributeTargets.Method | AttributeTargets.Property)]
-public class MemoizeAttribute : Attribute, IPropertyStateInterceptor, IPropertyGetInterceptor,
-    IMethodStateInterceptor, IMethodInterceptor, IAsyncMethodInterceptor, IInstanceInitializer
+public class MemoizeAttribute : Attribute, IPropertyGetInterceptor, IStateExtensionPoint, 
+    IMethodInterceptor, IAsyncMethodInterceptor, IInstanceInitializer
 {
     public InjectedField<object> Field { get; set; }
     public InjectedField<object> Locker { get; set; }
-    public InjectedField<AsyncLock> AsyncLocker { get; set; }
 
-    public void Initialize(object instance)
+    public void Initialize(object instance, MemberInfo member)
     {
-        Locker.SetValue(instance, new object());
-        AsyncLocker.SetValue(instance, new AsyncLock());
+        if (member is MethodInfo methodInfo && typeof(Task).IsAssignableFrom(methodInfo.ReturnType))
+            Locker.SetValue(instance, new AsyncLock());
+        else
+            Locker.SetValue(instance, new object());
     }
 
     public object GetPropertyValue(PropertyInfo propertyInfo, object instance, Func<object> getter)
@@ -148,3 +149,7 @@ public class MemoizeAttribute : Attribute, IPropertyStateInterceptor, IPropertyG
     }
 }
 ```
+
+#### Key Concepts
+* Implements `IAsyncMethodInterceptor` so we can await when proceeding to the original implementation
+* The initializer now creates a new instance of `object` (or `AsyncLock` from [Nito.AsyncEx](https://github.com/StephenCleary/AsyncEx) in the case of async methods) that we will use for locking.
