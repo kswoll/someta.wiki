@@ -1,4 +1,4 @@
-Similar to [Reactive](), you could implement the companion `[ObservableAsProperty]` using Someta.  Here's the attribute:
+ReactiveUI provides a Fody extension (that I originally authored), but using this framework, you can just do it yourself, if you wanted. It provides a good example of the sort of extensions you can author with minimal fuss:
 
 ```
 public class ObservableAsPropertyAttribute : Attribute, IPropertyGetInterceptor, IStateExtensionPoint,
