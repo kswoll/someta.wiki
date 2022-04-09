@@ -2,3 +2,4 @@
 * [Memoize](https://github.com/kswoll/someta/wiki/Memoize)
 * [Reactive](https://github.com/kswoll/someta/wiki/Reactive)
 * [ObservableAsProperty](https://github.com/kswoll/someta/wiki/ObservableAsProperty)
+* [Unnullable](https://github.com/kswoll/someta/wiki/Unnullable-properties)
