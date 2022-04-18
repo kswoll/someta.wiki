@@ -12,13 +12,14 @@ What is this library? It aims to be a swiss-army knife toolkit for easy meta pro
   * `IMethodInterceptor` will intercept all methods unless the extension also implements `IAsyncMethodInterceptor`, in which case async methods (defined as returning an instance of `Task` or `Task<T>`) are ignored and handled by the following extension point.
   * `IAsyncMethodInterceptor` will intercept only methods that return `Task` or `Task<T>` and allows the interceptor to use async semantics (i.e. `await`) when intercepting.
 * State
-  * Allows you to inject fields into the host so your extension can track state against your types and instances directly.
+  * `IStateExtensionPoint` allows you to inject fields into the host so your extension can track state against your types and instances directly.
 * Non public access
-  * Allows you to inject access to non-public members of the annotated class.
+  * `INonPublicAccess` allows you to inject access to non-public members of the annotated class.  Used with `InjectAccessAttribute`
+`InjectTargetAttribute`.
 * Instance initialization
-  * Gives you a place to add behavior to the end of the constructor of the annotated class.  Useful for instantiating fields when using the state extension point.
+  * `IInstanceInitializer` gives you a place to add behavior to the end of the constructor of the annotated class.  Useful for instantiating fields when using the state extension point.
 * Instance preinitialization
-  * Gives you a place to add behavior to the start of the constructor of the annotated class.  Useful for instantiating fields when using the state extension point, and you want them initialized before the actual constructor runs.  Note that preinitialization begins after calling the base class constructor.
+  * `IInstancePreinitializer` gives you a place to add behavior to the start of the constructor of the annotated class.  Useful for instantiating fields when using the state extension point, and you want them initialized before the actual constructor runs.  Note that preinitialization begins after calling the base class constructor.
 
 ## Extensions
 
