@@ -17,6 +17,8 @@ What is this library? It aims to be a swiss-army knife toolkit for easy meta pro
   * Allows you to inject access to non-public members of the annotated class.
 * Instance initialization
   * Gives you a place to add behavior to the end of the constructor of the annotated class.  Useful for instantiating fields when using the state extension point.
+* Instance preinitialization
+  * Gives you a place to add behavior to the start of the constructor of the annotated class.  Useful for instantiating fields when using the state extension point, and you want them initialized before the actual constructor runs.  Note that preinitialization begins after calling the base class constructor.
 
 ## Extensions
 
