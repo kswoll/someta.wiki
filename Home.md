@@ -2,7 +2,7 @@
 
 What is this library? It aims to be a swiss-army knife toolkit for easy meta programming in C# built on the back of the [Fody](https://github.com/Fody/Fody) engine.  It provides a number of extension points for you to customize your compiled code.  The current set of available extension points are:
 
-* Property interceptors
+* [Property interceptors](Property-Interceptors)
   * `get` in the form of `IPropertyGetInterceptor`
   * `set` in the form of `IPropertySetInterceptor`
 * Event interceptors
