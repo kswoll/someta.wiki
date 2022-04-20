@@ -15,7 +15,25 @@ As you can see, your implementation is provided with everything you need to cust
 This interface has one method:
 
 ```
-object GetPropertyValue(PropertyInfo propertyInfo, object instance, Func<object> getter);
+void SetPropertyValue(PropertyInfo propertyInfo, object instance, object oldValue, object newValue, Action<object> setter);
 ```
 
 As you can see, your implementation is provided with everything you need to customize the behavior of the setter.  If you don't want to call the original set, simply don't invoke `setter`.
+
+#### Example
+
+```
+class PropertySetTestClass
+{
+    [PropertySetInterceptor]
+    public int Value { get; set; }
+}
+
+class PropertySetInterceptor : Attribute, IPropertySetInterceptor
+{
+    public void SetPropertyValue(PropertyInfo propertyInfo, object instance, object oldValue, object newValue, Action<object> setter)
+    {
+    }
+}
+```
+
